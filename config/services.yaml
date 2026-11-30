@@ -1,0 +1,26 @@
+parameters:
+  app.local_secret: local-development-only
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+  Doctrine\DBAL\Connection:
+    factory: ['@App\Shared\Infrastructure\ConnectionFactory', 'create']
+    arguments: ['%env(DATABASE_URL)%']
+  App\Shared\Infrastructure\ConnectionFactory: ~
+  App\Order\Infrastructure\Persistence\PostgresEventStore: ~
+  App\Order\Domain\EventStore: '@App\Order\Infrastructure\Persistence\PostgresEventStore'
+  App\Order\Application\Command\PlaceOrderHandler:
+    tags: [{ name: messenger.message_handler, bus: command.bus }]
+  App\Order\Application\Command\ConfirmOrderHandler:
+    tags: [{ name: messenger.message_handler, bus: command.bus }]
+  App\Order\Application\Query\GetOrderHandler:
+    tags: [{ name: messenger.message_handler, bus: query.bus }]
+  App\Order\Infrastructure\Http\OrderController:
+    public: true
+    arguments:
+      $commands: '@command.bus'
+      $queries: '@query.bus'
+    tags: ['controller.service_arguments']
+  App\Order\Infrastructure\Console\ReplayCommand:
+    tags: ['console.command']

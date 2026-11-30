@@ -1,0 +1,9 @@
+framework:
+  secret: '%env(default:app.local_secret:APP_SECRET)%'
+  router:
+    utf8: true
+  messenger:
+    default_bus: command.bus
+    buses:
+      command.bus: ~
+      query.bus: ~
