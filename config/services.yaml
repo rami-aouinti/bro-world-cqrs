@@ -24,3 +24,5 @@ services:
     tags: ['controller.service_arguments']
   App\Order\Infrastructure\Console\ReplayCommand:
     tags: ['console.command']
+  App\Order\Infrastructure\Persistence\EventSourcedOrderRepository: ~
+  App\Order\Domain\Repository\OrderRepository: '@App\Order\Infrastructure\Persistence\EventSourcedOrderRepository'
